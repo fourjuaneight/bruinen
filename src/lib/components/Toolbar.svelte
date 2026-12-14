@@ -49,7 +49,7 @@
 	action="/{def.name}"
 	class="toolbar"
 	role="search"
-	data-sveltekit-keepfocus
+	data-sveltekit-reset="false"
 	data-sveltekit-replacestate
 >
 	<div class="search">

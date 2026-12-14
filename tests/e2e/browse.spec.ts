@@ -128,3 +128,16 @@ test('phone pages never scroll sideways', async ({ page }) => {
 		expect(width, path).toBeLessThanOrEqual(390);
 	}
 });
+
+test('typing a search keeps focus in the field', async ({ page }) => {
+	await page.goto('/movies?view=table');
+	await page.waitForLoadState('networkidle');
+	const field = page.getByLabel('Search Movies');
+	await field.pressSequentially('mov', { delay: 50 });
+	await expect(page).toHaveURL(/q=mov/);
+	// The search ran; on a phone a blur here closes the keyboard mid-word.
+	await expect(field).toBeFocused();
+	await field.pressSequentially('ie', { delay: 50 });
+	await expect(page).toHaveURL(/q=movie/);
+	await expect(field).toBeFocused();
+});
