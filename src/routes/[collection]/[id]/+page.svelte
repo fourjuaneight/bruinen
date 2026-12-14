@@ -23,6 +23,16 @@
 	// the Edit dialog.
 	const failure = $derived(form && !('updated' in form) && !('cover' in form) ? form : null);
 	const cover = $derived(form && 'cover' in form ? form.cover : undefined);
+
+	// Saving an edit or a cover runs the load again, and that request's referrer is this record, so
+	// the server falls back to the bare list. Keep the list this record was opened from instead.
+	let opened = { id: '', backHref: '' };
+	const backHref = $derived.by(() => {
+		if (data.record.id !== opened.id || data.backHref !== `/${data.def.name}`) {
+			opened = { id: data.record.id, backHref: data.backHref };
+		}
+		return opened.backHref;
+	});
 </script>
 
 <svelte:head><title>{title} · {data.def.label} · Bruinen</title></svelte:head>
@@ -50,7 +60,7 @@
 
 <main id="content" tabindex="-1">
 	<div class="page">
-		<a class="button back" href={data.backHref}>
+		<a class="button back" href={backHref}>
 			<Icon name="chevron-left" />Back to {data.def.label}
 		</a>
 		<article class="record" class:has-image={data.def.image} class:can-upload={data.canUploadCover}>

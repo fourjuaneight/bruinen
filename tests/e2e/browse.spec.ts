@@ -141,3 +141,34 @@ test('typing a search keeps focus in the field', async ({ page }) => {
 	await expect(page).toHaveURL(/q=movie/);
 	await expect(field).toBeFocused();
 });
+
+for (const how of ['browser back', 'Back link'] as const) {
+	test(`returning from a record by ${how} lands on the same page`, async ({ page }) => {
+		await page.goto('/movies?view=table');
+		await page.waitForLoadState('networkidle');
+		await page.getByRole('link', { name: 'Next page' }).click();
+		await expect(page.getByText('Page 2 of 2')).toBeVisible();
+		await page.locator('main a[href^="/movies/"]:visible').first().click();
+		await expect(page).toHaveURL(/\/movies\/\w+$/);
+		if (how === 'browser back') await page.goBack();
+		else await page.getByRole('link', { name: /back/i }).click();
+		await expect(page).toHaveURL(/page=2/);
+		await expect(page.getByText('Page 2 of 2')).toBeVisible();
+	});
+}
+
+test('the Back link keeps the list page after editing the record', async ({ page }) => {
+	await page.goto('/movies?view=table');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('link', { name: 'Next page' }).click();
+	await expect(page.getByText('Page 2 of 2')).toBeVisible();
+	await page.locator('main a[href^="/movies/"]:visible').first().click();
+	await page.getByRole('button', { name: 'Edit' }).click();
+	const dialog = page.getByRole('dialog', { name: /^Edit / });
+	await dialog.getByLabel('Year').fill('1999');
+	await dialog.getByRole('button', { name: 'Save changes' }).click();
+	await expect(page.getByRole('status')).toContainText('Saved changes');
+	await page.getByRole('link', { name: /back/i }).click();
+	await expect(page).toHaveURL(/page=2/);
+	await expect(page.getByText('Page 2 of 2')).toBeVisible();
+});
